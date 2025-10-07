@@ -146,7 +146,10 @@ impl<T> core::ops::Index<Component> for $Vector<T> {
 
 impl<T:Eq> PartialEq<T> for $Vector<T> { fn eq(&self, b: &T) -> bool { self.iter().map(|a| a.eq(b)).reduce(|a,e| a && e).unwrap() } }
 impl<T:PartialOrd> PartialOrd for $Vector<T> { fn partial_cmp(&self, b: &Self) -> Option<core::cmp::Ordering> {
-	self.into_iter().zip(b).map(|(a,b)| a.partial_cmp(b)).reduce(|a,e| if a == Some(core::cmp::Ordering::Equal) || a == e { e } else { None }).flatten()
+	self.into_iter().zip(b).map(|(a,b)| a.partial_cmp(b)).reduce(|a,b|
+		if a == Some(core::cmp::Ordering::Equal) || a == b { b }
+		else if b == Some(core::cmp::Ordering::Equal) { a }
+		else { None }).flatten()
 } }
 impl<T:$crate::ComponentWiseMinMax> $crate::ComponentWiseMinMax for $Vector<T> {
 	fn component_wise_min(self, b: Self) -> Self { self.zip(b).map(|(a,b)| a.component_wise_min(b)).collect() }
